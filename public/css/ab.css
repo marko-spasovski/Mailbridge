@@ -1,0 +1,246 @@
+/*
+ * Alternative pages (Variant B) for A/B usability testing:
+ * 1) app-b.html: top horizontal navigation bar + breadcrumbs instead of the left sidebar.
+ * 2) settings-b.html: horizontal tabbed sections + breadcrumbs instead of a long-scroll page.
+ * Uses only design tokens from tokens.css.
+ */
+
+.app--b {
+  grid-template-rows: var(--appbar-height) auto minmax(0, 1fr);
+}
+
+.app--settings-b {
+  grid-template-rows: var(--appbar-height) minmax(0, 1fr);
+}
+
+/* ---------- Top horizontal navigation bar (app-b.html) ---------- */
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.topnav__folders {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.topnav__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.topnav__tab:hover {
+  background: var(--surface-hover);
+}
+
+.topnav__tab[aria-current="page"] {
+  background: var(--surface-selected);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: var(--weight-semibold);
+}
+
+.topnav__tab > .icon {
+  color: var(--text-muted);
+}
+
+.topnav__tab[aria-current="page"] > .icon {
+  color: var(--brand);
+}
+
+.topnav__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.topnav__mailbox-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  max-width: 260px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.topnav__mailbox-btn:hover {
+  background: var(--surface-hover);
+}
+
+.topnav__sync {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ---------- Two-pane mail workspace without left sidebar ---------- */
+.workspace--mail-b {
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  padding: var(--space-2);
+}
+
+/* ---------- Breadcrumbs ---------- */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.breadcrumbs__link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-link);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.breadcrumbs__link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs__sep {
+  color: var(--text-subtle);
+  user-select: none;
+}
+
+.breadcrumbs__current {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Tabbed settings layout (settings-b.html) ---------- */
+.settings-b {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+  background: var(--canvas);
+}
+
+.settings-b__shell {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.settings-b__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.settings-b__tablist {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.settings-b__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.settings-b__tab:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.settings-b__tab[aria-selected="true"] {
+  background: var(--surface-selected);
+  color: var(--brand);
+  font-weight: var(--weight-semibold);
+}
+
+.settings-b__tab > .icon {
+  color: inherit;
+}
+
+.settings-b__feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+@media (max-width: 719px) {
+  .workspace--mail-b {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace--mail-b .reader-pane {
+    display: none;
+  }
+  .workspace--mail-b[data-view="reader"] .reader-pane {
+    display: flex;
+  }
+  .workspace--mail-b[data-view="reader"] .list-pane {
+    display: none;
+  }
+  .topnav {
+    padding: var(--space-2) var(--space-3);
+    gap: var(--space-2);
+  }
+  .topnav__right {
+    margin-left: 0;
+  }
+  .settings-b {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+  .settings-b__tab {
+    padding: 0 var(--space-3);
+  }
+}

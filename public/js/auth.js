@@ -60,7 +60,7 @@
   if (page !== 'reset')
     fetch('/auth/me', { cache: 'no-store' })
       .then(response => {
-        if (response.ok) location.replace('app.html');
+        if (response.ok) location.replace(window.Analytics?.appHref() ?? 'app.html');
       })
       .catch(() => {});
   if (page === 'login') {
@@ -102,14 +102,16 @@
       const password = data.get('password');
       need(email && password, 'Enter your email and password.');
       await api('/auth/login', json('POST', { email, password }));
-      location.assign('app.html');
+      window.Analytics?.track('auth_login_success');
+      location.assign(window.Analytics?.appHref() ?? 'app.html');
     },
     async register(data) {
       const email = data.get('email').trim();
       need(emailPattern.test(email), 'Enter a valid email address.');
       const password = checkPasswords(data);
       await api('/auth/register', json('POST', { email, password, displayName: data.get('displayName').trim() }));
-      location.assign('app.html');
+      window.Analytics?.track('auth_register_success');
+      location.assign(window.Analytics?.appHref() ?? 'app.html');
     },
     async forgot(data) {
       const email = data.get('email').trim();

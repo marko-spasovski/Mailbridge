@@ -147,6 +147,7 @@
         const result = await api('/users/me', json('PATCH', { displayName: name.value.trim() }));
         user = { ...user, ...(result.user ?? { displayName: name.value.trim() }) };
         paint();
+        window.Analytics?.track('profile_save');
         toast('Profile saved.', 'success');
       });
     });
@@ -365,6 +366,7 @@
       b.type = 'button';
       b.className = 'tab';
       b.dataset.themeSet = value;
+      b.addEventListener('click', () => window.Analytics?.track(`theme_change_${value}`));
       group.append(b);
     }
     group.addEventListener('click', () => queueMicrotask(paint));
@@ -395,7 +397,10 @@
       link.href = `#${id}`;
       link.insertAdjacentHTML('afterbegin', icon(iconName));
       link.append(el('span', 'nav-item__text', label));
-      link.addEventListener('click', () => setNav(false));
+      link.addEventListener('click', () => {
+        window.Analytics?.track(`settings_tab_${id}`);
+        setNav(false);
+      });
       nav.append(link);
       root.append(builders[id]());
     }
