@@ -68,7 +68,10 @@
     const compose = el('button', 'btn btn--primary btn--block sidebar__compose');
     compose.type = 'button';
     compose.innerHTML = `${icon('edit')}New mail`;
-    compose.addEventListener('click', openCompose);
+    compose.addEventListener('click', () => {
+      window.Analytics?.track('compose_open');
+      openCompose();
+    });
 
     const folderHeading = el('div', 'sidebar__heading');
     folderHeading.append(el('span', '', 'Folders'));
@@ -81,7 +84,10 @@
       const text = el('span', 'nav-item__text');
       text.append(el('span', '', folder.label));
       button.append(text);
-      button.addEventListener('click', () => selectFolder(folder.id));
+      button.addEventListener('click', () => {
+        window.Analytics?.track(`folder_select_${folder.id}`);
+        selectFolder(folder.id);
+      });
       folderBox.append(button);
     }
 
@@ -89,7 +95,10 @@
     all.type = 'button';
     all.dataset.nav = 'all';
     all.innerHTML = `${icon('inbox')}<span class="nav-item__text"><span>All mail</span></span><span class="count" data-total hidden></span>`;
-    all.addEventListener('click', () => selectAccount(null));
+    all.addEventListener('click', () => {
+      window.Analytics?.track('account_select_all');
+      selectAccount(null);
+    });
 
     const heading = el('div', 'sidebar__heading');
     heading.append(el('span', '', 'Accounts'));
@@ -174,7 +183,10 @@
         warn.title = 'Reconnect this account';
         button.append(warn);
       } else if (item.unread) button.append(el('span', 'count', item.unread > 999 ? '999+' : String(item.unread)));
-      button.addEventListener('click', () => selectAccount(item.id));
+      button.addEventListener('click', () => {
+        window.Analytics?.track('account_select_single');
+        selectAccount(item.id);
+      });
       box.append(button);
     }
     renderTitle();
@@ -292,7 +304,10 @@
     }
     const person = email.folder === 'sent' ? email.recipients || '?' : sender;
     button.append(avatar({ name: person, key: email.folder === 'sent' ? person : email.senderAddress || sender }), body, meta);
-    button.addEventListener('click', () => openMessage(email.id));
+    button.addEventListener('click', () => {
+      window.Analytics?.track('message_open');
+      openMessage(email.id);
+    });
     item.append(button);
     return item;
   }
@@ -631,12 +646,17 @@
     toolbar.addEventListener('click', event => {
       const act = event.target.closest('[data-act]')?.dataset.act;
       if (act === 'back') workspace.dataset.view = 'list';
-      else if (act === 'toggle-read') setRead(email.id, !state.current.isRead);
-      else if (act === 'reply' || act === 'forward') openReplyBox(replyHolder, email, act);
-      else if (act === 'eml-text')
+      else if (act === 'toggle-read') {
+        window.Analytics?.track('message_toggle_read');
+        setRead(email.id, !state.current.isRead);
+      } else if (act === 'reply' || act === 'forward') openReplyBox(replyHolder, email, act);
+      else if (act === 'eml-text') {
+        window.Analytics?.track('message_export');
         download(`/emails/${email.id}/export`, `mail-${email.id}-text.eml`).catch(error => toast(error.message, 'error'));
-      else if (act === 'eml-original')
+      } else if (act === 'eml-original') {
+        window.Analytics?.track('message_export');
         download(`/emails/${email.id}/export?original=true`, `mail-${email.id}-original.eml`).catch(error => toast(error.message, 'error'));
+      }
     });
     reader.scrollTop = 0;
     scroll.scrollTop = 0;
@@ -818,6 +838,7 @@
     send.setAttribute('aria-busy', 'true');
     try {
       await api('/emails/compose', json('POST', payload));
+      window.Analytics?.track('mail_send');
       dialog.close();
       toast('Message sent.', 'success');
     } catch (error) {
@@ -897,6 +918,7 @@
   for (const tab of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-filter]')))
     tab.addEventListener('click', () => {
       state.filter = tab.dataset.filter;
+      window.Analytics?.track(`filter_${state.filter}`);
       for (const item of document.querySelectorAll('[data-filter]')) item.setAttribute('aria-selected', String(item === tab));
       loadList();
     });

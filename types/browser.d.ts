@@ -30,7 +30,20 @@ interface MailbridgeApp {
     providerName(provider: string): string;
 }
 
+interface MailbridgeAnalytics {
+    variant: 'A' | 'B';
+    pageId: string;
+    events: Array<{ type: 'tag' | 'event'; name: string; value?: string; at: number }>;
+    isVariantB(): boolean;
+    appHref(): string;
+    settingsHref(): string;
+    susUrl(): string;
+    track(eventName: string): void;
+    setTag(key: string, value: string): void;
+}
+
 interface Window {
     App: MailbridgeApp;
     Theme: { apply(): void; set(theme: string): void; get(): string };
+    Analytics?: MailbridgeAnalytics;
 }

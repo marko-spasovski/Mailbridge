@@ -147,32 +147,54 @@
   function mountAppbar({ search = false } = {}) {
     const bar = document.querySelector('[data-appbar]');
     if (!bar) return;
+    const isB = document.body.dataset.variant === 'b';
+    const appHref = isB ? 'app-b.html' : 'app.html';
+    const settingsHref = isB ? 'settings-b.html' : 'settings.html';
+    const susHref = window.Analytics?.susUrl() ?? 'https://1ka.arnes.si/a/10ff8b72';
+    const settingsControl = isB
+      ? `<a class="appbar__pill" href="${settingsHref}" data-track="nav_settings">${icon('settings', 'icon--sm')}<span class="appbar__pill-text">Settings</span></a>`
+      : `<a class="icon-btn" href="${settingsHref}" aria-label="Settings" title="Settings" data-track="nav_settings">${icon('settings')}</a>`;
     bar.className = 'appbar';
     bar.innerHTML = `
-      <button type="button" class="icon-btn appbar__nav" data-action="toggle-nav" aria-label="Open navigation" aria-expanded="false">${icon('menu')}</button>
-      <a class="appbar__brand" href="app.html"><img class="logo-light" src="assets/logo.svg" alt=""><img class="logo-dark" src="assets/logo-dark.svg" alt=""><span>${APP_NAME}</span></a>
+      ${isB ? '' : `<button type="button" class="icon-btn appbar__nav" data-action="toggle-nav" aria-label="Open navigation" aria-expanded="false">${icon('menu')}</button>`}
+      <a class="appbar__brand" href="${appHref}"><img class="logo-light" src="assets/logo.svg" alt=""><img class="logo-dark" src="assets/logo-dark.svg" alt=""><span>${APP_NAME}</span></a>
       ${search ? `<form class="appbar__search" role="search" id="search-form">${icon('search', 'icon--sm')}<label class="sr-only" for="search-input">Search mail</label><input id="search-input" type="search" maxlength="200" placeholder="Search all mail" autocomplete="off"></form>` : ''}
       <div class="appbar__actions">
+        <a class="appbar__pill appbar__sus" id="sus-survey-link" href="${susHref}" target="_blank" rel="noopener noreferrer" aria-label="Feedback (SUS survey)" title="Open SUS usability questionnaire">${icon('check-circle', 'icon--sm')}<span class="appbar__pill-text">Feedback (SUS)</span></a>
         <button type="button" class="icon-btn" data-theme-toggle>${icon('sun', 'icon-sun')}${icon('moon', 'icon-moon')}</button>
-        <a class="icon-btn" href="settings.html" aria-label="Settings" title="Settings">${icon('settings')}</a>
+        ${settingsControl}
         <div class="menu-anchor">
           <button type="button" class="appbar__avatar" id="profile-button" aria-label="Account menu"></button>
           <div class="menu" id="profile-menu" role="menu" hidden>
             <div class="menu__header" id="profile-summary"></div>
             <div class="menu__sep"></div>
-            <a class="menu__item" role="menuitem" href="settings.html">${icon('user')}Profile and accounts</a>
+            <a class="menu__item" role="menuitem" href="${settingsHref}" data-track="nav_profile_settings">${icon('user')}Profile and accounts</a>
             <button type="button" class="menu__item" role="menuitem" data-action="logout">${icon('log-out')}Sign out</button>
           </div>
         </div>
       </div>`;
     window.Theme?.apply();
     popover(bar.querySelector('#profile-button'), bar.querySelector('#profile-menu'));
+    bar.querySelector('#sus-survey-link')?.addEventListener('click', () => {
+      window.Analytics?.track('sus_survey_click');
+      window.Analytics?.track(isB ? 'sus_survey_click_b' : 'sus_survey_click_a');
+    });
+    bar.querySelectorAll('[data-track]').forEach(node => {
+      node.addEventListener('click', () => {
+        const name = /** @type {HTMLElement} */ (node).dataset.track;
+        if (name) window.Analytics?.track(name);
+      });
+    });
+    bar.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+      window.Analytics?.track('appbar_theme_toggle');
+    });
     bar.querySelector('[data-action="logout"]').addEventListener('click', async event => {
       const button = /** @type {HTMLButtonElement} */ (event.currentTarget);
       button.disabled = true;
       try {
+        window.Analytics?.track('auth_logout');
         await api('/auth/logout', json('POST'));
-        location.assign('index.html');
+        location.assign(isB ? 'index.html?m=2' : 'index.html');
       } catch (error) {
         toast(error.message, 'error');
         button.disabled = false;
@@ -182,7 +204,7 @@
       .then(user => paintProfile(user))
       .catch(() => {});
     const nav = bar.querySelector('[data-action="toggle-nav"]');
-    nav.addEventListener('click', () => setNav(!document.querySelector('.workspace')?.classList.contains('is-nav-open')));
+    nav?.addEventListener('click', () => setNav(!document.querySelector('.workspace')?.classList.contains('is-nav-open')));
   }
 
   function paintProfile(user) {
